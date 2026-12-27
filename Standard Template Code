@@ -1,0 +1,125 @@
+import android.content.ContentValues;
+import android.content.Context;
+import android.database.Cursor;
+import android.database.sqlite.SQLiteDatabase;
+import android.database.sqlite.SQLiteOpenHelper;
+
+public class DatabaseHelper extends SQLiteOpenHelper {
+
+    // Database Details
+    private static final String DATABASE_NAME = "YOUR_DATABASE.db";
+    private static final int DATABASE_VERSION = 1;
+
+    // Table Details
+    public static final String TABLE_NAME = "YOUR_TABLE_NAME";
+
+    // Column Names
+    public static final String COL_1 = "COLUMN_1";
+    public static final String COL_2 = "COLUMN_2";
+    public static final String COL_3 = "COLUMN_3";
+    public static final String COL_4 = "COLUMN_4";
+
+    // Create Table Query
+    private static final String CREATE_TABLE =
+            "CREATE TABLE " + TABLE_NAME + " (" +
+                    COL_1 + " TEXT PRIMARY KEY, " +
+                    COL_2 + " TEXT, " +
+                    COL_3 + " TEXT, " +
+                    COL_4 + " TEXT" +
+                    ")";
+
+    // Constructor
+    public DatabaseHelper(Context context) {
+        super(context, DATABASE_NAME, null, DATABASE_VERSION);
+    }
+
+    // Create Database Table
+    @Override
+    public void onCreate(SQLiteDatabase db) {
+        db.execSQL(CREATE_TABLE);
+    }
+
+    // Upgrade Database
+    @Override
+    public void onUpgrade(SQLiteDatabase db,
+                          int oldVersion,
+                          int newVersion) {
+        db.execSQL("DROP TABLE IF EXISTS " + TABLE_NAME);
+        onCreate(db);
+    }
+
+    // CREATE (Insert Data)
+    public boolean insertData(String value1,
+                              String value2,
+                              String value3,
+                              String value4) {
+
+        SQLiteDatabase db = this.getWritableDatabase();
+
+        ContentValues values = new ContentValues();
+
+        values.put(COL_1, value1);
+        values.put(COL_2, value2);
+        values.put(COL_3, value3);
+        values.put(COL_4, value4);
+
+        long result = db.insert(TABLE_NAME, null, values);
+
+        db.close();
+
+        return result != -1;
+    }
+
+    // READ (Get All Data)
+    public Cursor getAllData() {
+
+        SQLiteDatabase db = this.getReadableDatabase();
+
+        return db.rawQuery(
+                "SELECT * FROM " + TABLE_NAME,
+                null
+        );
+    }
+
+    // UPDATE (Update Data)
+    public boolean updateData(String id,
+                              String value2,
+                              String value3,
+                              String value4) {
+
+        SQLiteDatabase db = this.getWritableDatabase();
+
+        ContentValues values = new ContentValues();
+
+        values.put(COL_2, value2);
+        values.put(COL_3, value3);
+        values.put(COL_4, value4);
+
+        int result = db.update(
+                TABLE_NAME,
+                values,
+                COL_1 + " = ?",
+                new String[]{id}
+        );
+
+        db.close();
+
+        return result > 0;
+    }
+
+    // DELETE (Delete Data)
+    public Integer deleteData(String id) {
+
+        SQLiteDatabase db = this.getWritableDatabase();
+
+        int result = db.delete(
+                TABLE_NAME,
+                COL_1 + " = ?",
+                new String[]{id}
+        );
+
+        db.close();
+
+        return result;
+    }
+}
